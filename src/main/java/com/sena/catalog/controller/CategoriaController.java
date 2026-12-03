@@ -1,47 +1,58 @@
 package com.sena.catalog.controller;
 
-import com.sena.catalog.domain.model.Categoria;
-import com.sena.catalog.repository.CategoriaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.sena.catalog.domain.dto.CategoriaDTO;
+import com.sena.catalog.domain.dto.SolicitudCategoriaDTO;
+import com.sena.catalog.service.ICategoriaServicio;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/categorias")
 public class CategoriaController {
 
-    @Autowired
-    private CategoriaRepository categoriaRepository;
+    private final ICategoriaServicio categoriaServicio;
 
-    // 1. Obtener todas las categorías reales
+    public CategoriaController(ICategoriaServicio categoriaServicio) {
+        this.categoriaServicio = categoriaServicio;
+    }
+
     @GetMapping
-    public List<Categoria> obtenerCategorias() {
-        return categoriaRepository.findAll();
+    public List<CategoriaDTO> listarCategorias() {
+        return categoriaServicio.listarTodas();
     }
 
-    // 2. Obtener categoría por ID
     @GetMapping("/{id}")
-    public Categoria obtenerCategoriaPorId(@PathVariable Long id) {
-        return categoriaRepository.findById(id).orElse(null);
+    public CategoriaDTO buscarCategoria(@PathVariable Long id) {
+        return categoriaServicio.buscarPorId(id);
     }
 
-    // 3. Crear nueva categoría en MySQL
     @PostMapping
-    public Categoria crearCategoria(@RequestBody Categoria categoria) {
-        return categoriaRepository.save(categoria);
+    public ResponseEntity<CategoriaDTO> crearCategoria(@Valid @RequestBody SolicitudCategoriaDTO solicitud) {
+        CategoriaDTO categoria = categoriaServicio.guardar(solicitud);
+        return ResponseEntity.created(URI.create("/api/categorias/" + categoria.getId())).body(categoria);
     }
 
-    // 4. Actualizar categoría
     @PutMapping("/{id}")
-    public Categoria actualizarCategoria(@PathVariable Long id, @RequestBody Categoria categoria) {
-        categoria.setId(id);
-        return categoriaRepository.save(categoria);
+    public CategoriaDTO actualizarCategoria(
+            @PathVariable Long id,
+            @Valid @RequestBody SolicitudCategoriaDTO solicitud) {
+        return categoriaServicio.actualizar(id, solicitud);
     }
 
-    // 5. Eliminar categoría
     @DeleteMapping("/{id}")
-    public void eliminarCategoria(@PathVariable Long id) {
-        categoriaRepository.deleteById(id);
+    public ResponseEntity<Void> eliminarCategoria(@PathVariable Long id) {
+        categoriaServicio.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,6 @@
 package com.sena.catalog.domain.dto;
 
-public class ProductoResponseDTO {
+public class RespuestaProductoDTO {
 
     private Long id;
     private String nombre;
@@ -8,9 +8,9 @@ public class ProductoResponseDTO {
     private Integer stock;
     private String nombreCategoria;
 
-    public ProductoResponseDTO() {}
+    public RespuestaProductoDTO() {}
 
-    public ProductoResponseDTO(Long id, String nombre, Double precio, Integer stock, String nombreCategoria) {
+    public RespuestaProductoDTO(Long id, String nombre, Double precio, Integer stock, String nombreCategoria) {
         this.id = id;
         this.nombre = nombre;
         this.precio = precio;

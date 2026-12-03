@@ -1,6 +1,6 @@
 package com.sena.catalog.exception;
 
-import com.sena.catalog.domain.dto.ErrorResponseDTO;
+import com.sena.catalog.domain.dto.ErrorRespuestaDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -8,31 +8,31 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Maneja recurso no encontrado (404)
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleResourceNotFound(ResourceNotFoundException ex) {
-        ErrorResponseDTO error = new ErrorResponseDTO(
-            HttpStatus.NOT_FOUND.value(),
-            "RECURSO_NO_ENCONTRADO",
-            ex.getMessage(),
-            LocalDateTime.now()
-        );
-        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorRespuestaDTO> manejarRecursoNoEncontrado(RecursoNoEncontradoException excepcion) {
+        ErrorRespuestaDTO error = new ErrorRespuestaDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "RECURSO_NO_ENCONTRADO",
+                excepcion.getMessage(),
+                LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
-    // Maneja errores de validación de Jakarta Validation (@Valid - 400)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(MethodArgumentNotValidException ex) {
-        Map<String, String> errores = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error -> 
-            errores.put(error.getField(), error.getDefaultMessage())
-        );
-        return new ResponseEntity<>(errores, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<ErrorRespuestaDTO> manejarErroresDeValidacion(MethodArgumentNotValidException excepcion) {
+        String mensaje = excepcion.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        ErrorRespuestaDTO error = new ErrorRespuestaDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "DATOS_INVALIDOS",
+                mensaje,
+                LocalDateTime.now());
+        return ResponseEntity.badRequest().body(error);
     }
 }
